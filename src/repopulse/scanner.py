@@ -43,6 +43,9 @@ EXTENSION_MAP: dict[str, str] = {
     ".xml": "XML",
     ".md": "Markdown",
     ".sql": "SQL",
+    ".graphql": "GraphQL",
+    ".gql": "GraphQL",
+    ".proto": "Protobuf",
     ".txt": "Text",
 }
 
@@ -53,6 +56,7 @@ COMMENT_PREFIXES: dict[str, tuple[str, ...]] = {
     "YAML": ("#",),
     "TOML": ("#",),
     "Ruby": ("#",),
+    "GraphQL": ("#",),
     "JavaScript": ("//", "/*", "*"),
     "TypeScript": ("//", "/*", "*"),
     "Go": ("//", "/*", "*"),
@@ -61,6 +65,7 @@ COMMENT_PREFIXES: dict[str, tuple[str, ...]] = {
     "C": ("//", "/*", "*"),
     "C++": ("//", "/*", "*"),
     "C#": ("//", "/*", "*"),
+    "Protobuf": ("//", "/*", "*"),
     "PHP": ("//", "#", "/*", "*"),
     "CSS": ("/*", "*"),
     "SCSS": ("//", "/*", "*"),
