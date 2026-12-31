@@ -42,6 +42,37 @@ class TestFormatter(unittest.TestCase):
         self.assertIn("| Name | Count |", md)
         self.assertIn("| Python | 3 |", md)
 
+    def test_format_table_aligns_headers_and_data_by_column(self) -> None:
+        table = format_table(["Name", "N", "Avg"], [["a", 2, -12.5], ["Python", 1234, 3.0]])
+        self.assertEqual(table.splitlines(), [
+            "Name   |    N |   Avg",
+            "-------+------+------",
+            "a      |    2 | -12.5",
+            "Python | 1234 |   3.0",
+        ])
+
+    def test_format_table_preserves_numeric_strings(self) -> None:
+        table = format_table(["Rate"], [["-0.50"], ["+02"], [".5"], ["1e2"], ["007"], [7]])
+        self.assertEqual(table.splitlines(), [
+            " Rate", "-----", "-0.50", "  +02", "   .5", "  1e2", "  007", "    7",
+        ])
+
+    def test_format_table_left_aligns_mixed_and_boolean_columns(self) -> None:
+        table = format_table(["X", "Y"], [[3, 1], ["n/a", True]])
+        self.assertEqual(table.splitlines(), [
+            "X   | Y   ",
+            "----+-----",
+            "3   | 1   ",
+            "n/a | True",
+        ])
+
+    def test_format_table_ignores_blanks_and_empty_rows_for_alignment(self) -> None:
+        table = format_table(["Count"], [[""], [], [1], ["   "], [None], [123]])
+        self.assertEqual(table.splitlines(), [
+            "Count", "-----", "     ", "", "    1", "     ", " None", "  123",
+        ])
+        self.assertEqual(format_table(["Count"], []), "Count\n-----")
+
     def test_format_csv_and_json(self) -> None:
         csv_text = format_csv(["File", "Lines"], [["app.py", 10]])
         self.assertEqual(csv_text, "File,Lines\napp.py,10")

@@ -39,18 +39,36 @@ def format_bytes(size_bytes: int) -> str:
 
 
 def format_table(headers: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
-    """Render an aligned plain-text ASCII table."""
-    str_headers = [str(h) for h in headers]
-    str_rows = [[str(cell) for cell in row] for row in rows]
+    """Render a plain-text ASCII table with numeric columns right-aligned."""
+    def _is_numeric(value: Any) -> bool:
+        if isinstance(value, str):
+            try:
+                float(value)
+            except ValueError:
+                return False
+            return True
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
 
+    str_headers = [str(h) for h in headers]
+    str_rows = []
     widths = [len(h) for h in str_headers]
-    for row in str_rows:
-        for idx, cell in enumerate(row):
+    numeric = [True] * len(widths)
+    for row in rows:
+        str_row = []
+        for idx, value in enumerate(row):
+            cell = str(value)
+            str_row.append(cell)
             if idx < len(widths):
                 widths[idx] = max(widths[idx], len(cell))
+                if numeric[idx] and value is not None and cell.strip():
+                    numeric[idx] = _is_numeric(value)
+        str_rows.append(str_row)
 
     def _render_line(cells: Sequence[str]) -> str:
-        return " | ".join(cell.ljust(widths[idx]) for idx, cell in enumerate(cells))
+        return " | ".join(
+            cell.rjust(widths[idx]) if numeric[idx] else cell.ljust(widths[idx])
+            for idx, cell in enumerate(cells)
+        )
 
     separator = "-+-".join("-" * w for w in widths)
     lines = [_render_line(str_headers), separator]
